@@ -1,73 +1,52 @@
+Live MCP URL: https://learn-mcp-step-01.sadia-mcp.workers.dev/mcp
+
 # Step 01 notes
 
-Minimal remote MCP server for Stockroom (Step 01). It exposes two tools (`greet`, `get_time`) over Streamable HTTP at `/mcp` using a Cloudflare Worker.
+## What I built
 
-## Setup
+A minimal remote MCP server for Stockroom (Step 01), deployed as a Cloudflare Worker named `learn-mcp-step-01`. It serves MCP over Streamable HTTP at `/mcp` using Cloudflare's stateless `createMcpHandler` (from `agents/mcp/server`) with MCP SDK v2 (`@modelcontextprotocol/server`). The handler is created once at module scope; for every request the factory creates a fresh `McpServer` and registers the tools.
+
+The server exposes two read-only tools:
+- `greet` — takes a required `name` (string) and returns a greeting.
+- `get_time` — takes an optional IANA `timezone` (defaults to UTC) and returns the current time; invalid timezones return a clear error.
+
+## Choices I made
+
+- Used `createMcpHandler` in stateless JSON mode (`responseMode: "json"`, route `/mcp`) and kept request handling per-request (no request data in module scope).
+- Validated tool inputs/outputs with Zod 4 `z.object(...)` schemas and returned structured content plus a short text summary.
+- Added Vitest tests with `@cloudflare/vitest-plugin` that call the Worker `fetch` export directly, including 20 concurrent `greet` calls to confirm responses stay isolated.
+- Kept the project minimal (no auth, no database, no secrets).
+
+## How to run
 
 ```bash
 cd step-01-hello-world
 npm install
-```
-
-## Run locally
-
-```bash
 npm run dev
 ```
 
-This starts the Worker locally with `cf dev` (Vite/Cloudflare dev server). The local MCP endpoint is:
+Local MCP endpoint: `http://localhost:8787/mcp` (use Streamable HTTP in MCP Inspector: `npx @modelcontextprotocol/inspector`).
 
-```text
-http://localhost:8787/mcp
-```
-
-To inspect it with MCP Inspector:
-
-```bash
-npx @modelcontextprotocol/inspector
-```
-
-Then connect with transport **Streamable HTTP** and URL `http://localhost:8787/mcp`.
-
-## Test
-
-```bash
-npm test
-```
-
-Runs Vitest with `@cloudflare/vitest-plugin` (Worker runtime). The tests call the exported Worker `fetch` handler directly and check MCP `tools/call` responses.
-
-Typecheck:
+## How to test
 
 ```bash
 npm run typecheck
+npm test
 ```
 
-## Deploy
-
-Sign in first (opens browser approval):
+## How to deploy
 
 ```bash
-npx cf auth login
+npx cf auth login   # approve in browser
+npm run deploy      # publishes learn-mcp-step-01
 ```
 
-Then deploy:
+Deployed MCP URL: `https://learn-mcp-step-01.sadia-mcp.workers.dev/mcp` 
 
-```bash
-npm run deploy
-```
+## Reflection
 
-`npm run deploy` runs `cf deploy` and publishes the Worker named `learn-mcp-step-01` from `cloudflare.config.ts`.
+- What I learned: creating 2 tools name greet and get-time in typescript . using cloudflare to run the workers tool , testing them locally with mcpinspector and mcp a program that expose tolls . and /mcp an address where chatgpt and claude sent a request , tools are called and then response is generated . 
+- What was hard :  it tool time to sit in my mind that , statlessness means server percieve each request seperately and for that we created one function handler , that recieve the request and to reply each request seperately and for the purpose that data dont get mixed with each other we created createserver9() function , that create a new MCP server for every client and that end automatically after the request finishes. 
+- What I will learn next on my own: i would try to learn each and evry single concept by own and also to understand code by my own first and then by the help of ai . 
 
-After a successful deploy, the MCP URL is:
 
-```text
-https://learn-mcp-step-01.<your-workers-subdomain>.workers.dev/mcp
-```
-
-Use the `/mcp` path in clients. The Worker root URL (`/`) returns `Not Found` because only `/mcp` is handled.
-
-## Notes
-
-- No secrets are required for Step 01. `.dev.vars.example` is a placeholder for later steps.
-- Do not commit `.dev.vars`, `node_modules/`, or `.cloudflare/` output.
