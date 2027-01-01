@@ -1,6 +1,6 @@
 # Step 05 notes: Relational Databases and Normal Forms with Neon
 
-Live server: (pending — prompt 7 deploy)
+Live server: https://learn-mcp-step-05.sadia-mcp.workers.dev/mcp
 Route: On my own
 Hours: in class ___ · at home ___ · total ___
 Defence video: (milestone 8 — fill in later)
@@ -172,23 +172,33 @@ One test-side fix during the run: `SELECT DISTINCT ... ORDER BY oi.unit_price` i
 invalid Postgres (ordered expression must be in the select list) — changed to
 `ORDER BY 1`.
 
-## What is still pending
-
-- [ ] Deploy (prompt 7): `npm run deploy` → set the deployed `DATABASE_URL` secret
-      with `npx cf workers secrets update DATABASE_URL` (run it myself in my terminal;
-      the earlier 404 was expected because the Worker did not exist yet)
-- [ ] Test in Claude and ChatGPT against the deployed `/mcp`
-- [ ] Reflection (mine, below)
-- [ ] Practice questions line
-- [ ] Cleanup when convenient: the unused `learn-mcp-step-05-notes` KV namespace can
-      be deleted in the Cloudflare dashboard
-
 ## My decisions
 
-(fill in: what I chose myself, anything Claude proposed that I changed or refused, and why)
+- **Tools take a question name, never SQL text.** If the model wrote its own SQL, two
+  things could go wrong. If it computed the arithmetic wrong, that wrong number would
+  end up in the query instead of the real data. And an SQL tool runs whatever string
+  arrives — so the model could send something destructive, or a query without the
+  company filter and read another tenant's rows. So every tool takes one of ten named
+  questions, each a fixed parameterized query where the org id comes from the verified
+  token, never from the model.
+- **`order_items.unit_price` stays copied on purpose.** `products.list_price` is the
+  current catalog price and can change at any time. If order lines always joined to
+  the catalog, a price change would silently rewrite old orders — House Blend would
+  suddenly cost 19.05 on last January's invoice. The copy records what was actually
+  paid at that moment, so history never changes under us.
+- **Tests run on a throwaway Neon branch from `step5`.** Tests write and delete data,
+  so they must never touch `dev` (which I am experimenting on) or `production`
+  (untouched all step). A fresh branch also proves the migrations work from zero —
+  exactly what a real deployment does — instead of hiding bugs behind data that
+  already exists. The branch is deleted when the run ends, so nothing accumulates.
+- **Each company gets its data seeded separately.** When ChatGPT connected, it signed
+  in as its own user with its own company, and the tools returned zero rows — not a
+  bug, but tenant isolation: the token decides the company, and the company decides
+  which rows exist. The empty answer proved no company's data can leak into another,
+  and seeding each org id separately is what gives each company its own copy.
 
 ## Reflection
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: i learned that we should never allow a model to write its own sql , that is for too main reason , 1 . if it computed wrong arithmatic it would have replaced the actual data in sql and 2. an sql tool runs whatever the string arrives , so if model computed to delete from customers , it would have removed data from many tenants . so we added parametarized querry comping from real token and org_id , so the data is protected . 
+- What was hard, and how I got past it: when i tried to connect my mcp in chatgpt , it connected , but when i ask it to give me monthly revnue record , it return nothing , and said no revnue record exist for this user , even everything was right at that point . so i searched this and found that when user signed in from chatgpt , t got real token with its company registred and table existed with migration but , rows were missing with that organization id and empty output was just tenant isloation and when i just seeded database , chatgpt model answer with revnue record . 
+- What I will learn next on my own: i will learn how neon work with hyperdrive 
