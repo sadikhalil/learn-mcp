@@ -1,0 +1,7 @@
+# Local development values for Step 05. Copy this file to .dev.vars.
+# BETTER_AUTH_URL is the local origin (cf dev uses port 8787 by default).
+# BETTER_AUTH_SECRET is any long random string; it signs Better Auth tokens.
+BETTER_AUTH_SECRET=dev-only-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Neon Postgres connection string for your dev branch. Never commit the real value.
+DATABASE_URL=postgresql://user:password@your-branch-host.neon.tech/neondb?sslmode=require
