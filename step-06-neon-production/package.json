@@ -1,0 +1,44 @@
+{
+	"name": "learn-mcp-step-06",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"typecheck": "cf workers types && tsc",
+		"pretest": "node scripts/check-tenant-filters.mjs",
+		"test": "vitest run --testTimeout=30000",
+		"db:migrate": "node scripts/migrate.ts",
+		"db:seed": "node scripts/seed.ts"
+	},
+	"dependencies": {
+		"@better-auth/cimd": "^1.7.32",
+		"@better-auth/kysely-adapter": "1.7.32",
+		"@better-auth/mcp": "^1.7.32",
+		"@modelcontextprotocol/server": "2.6.0",
+		"agents": "0.38.1",
+		"better-auth": "^1.7.32",
+		"pg": "8.23.1",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@cloudflare/oxlint-config": "0.3.0",
+		"@cloudflare/vite-plugin": "2.2.3",
+		"@cloudflare/vitest-plugin": "1.13.2",
+		"@types/node": "26.6.12",
+		"@types/pg": "8.23.1",
+		"auth": "^1.7.32",
+		"cf": "1.4.0",
+		"typescript": "7.1.2",
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+		"vite-plus": "1.10.0",
+		"vitest": "5.1.2"
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+		"vitest": "5.1.2"
+	},
+	"engines": {
+		"node": "^22.19.0 || ^24.11.0 || >=26.0.0"
+	}
+}
